@@ -12,6 +12,47 @@ Additionally, you need a device (ESP32/ESP8266/BK7231 or RTL8710B with LibreTiny
 
 Plug in the CustomAP device and make sure it works (a `LightleakIdle` Wi-Fi network should be available - scan with your smartphone or laptop). Do not connect to the network manually.
 
+### Building and flashing the CustomAP firmware
+
+The project contains one [PlatformIO](https://platformio.org/) environment per supported board - pick the one matching your hardware:
+
+| Environment | Board |
+| --- | --- |
+| `esp32` | ESP32 Dev Module (classic ESP32, e.g. DevKitC / WROOM) |
+| `esp32-c3` | ESP32-C3 DevKitC-02 |
+| `esp8266` | ESP-01 / generic ESP8266 module |
+| `sonoff_basic` | Sonoff Basic (ESP8266) |
+| `bk7231t` | BK7231T-based device, via LibreTiny |
+| `bk7231n` | BK7231N-based device, via LibreTiny |
+| `rtl8710bn` | RTL8710BN (2 MB flash), via LibreTiny |
+
+With [PlatformIO Core](https://docs.platformio.org/en/latest/core/installation/index.html) installed (the `pio` command), from the `platformio-custom-ap` directory:
+
+```sh
+# build the firmware (example: classic ESP32)
+pio run -e esp32
+
+# flash it over USB - adjust the port
+# Windows: COM4 | Linux: /dev/ttyUSB0 or /dev/ttyACM0 | macOS: /dev/cu.usbserial-*
+pio run -e esp32 -t upload --upload-port COM4
+```
+
+If the upload hangs at `Connecting...` or fails with `Wrong boot mode detected`, put the board into download mode manually: hold the **BOOT** button (sometimes labelled **IO0**), tap **EN** (reset), release **BOOT**, then run the upload again.
+
+To verify the firmware is running, open the serial monitor at 115200 baud. Pass the environment explicitly - without `-e`, PlatformIO tries to resolve every platform in the project and fails if one of them isn't installed:
+
+```sh
+pio device monitor -e esp32 --port COM4 --baud 115200
+```
+
+A correctly flashed device prints:
+
+```
+Starting default AP - SSID: LightleakIdle / Password: cl0udcutt3r!@#
+```
+
+and the `LightleakIdle` network becomes visible to nearby devices. Again, do not connect to it manually - the Android app does that itself.
+
 **Important:** if the target device was used before, or paired to **any** Wi-Fi network using the official app (Tuya Smart/SmartLife):
 - Open the Tuya app.
 - Choose the target device in the app (make sure it's online).
